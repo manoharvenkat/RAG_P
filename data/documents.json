@@ -1,0 +1,27 @@
+[
+  {
+    "id": "FIN1",
+    "title": "Vendor Invoices and PO Matching",
+    "content": "All vendor invoices must be submitted through the vendor portal.\n\nPO requirement:\n- A PO number is required for all invoices over $500.\n- If the vendor did not receive a PO, route the invoice to AP-Exceptions and request a reason.\n\nMatching rules:\n- If the invoice total differs from the PO total by more than 2%, do not approve.\n- Shipping charges must be listed as a separate line item.\n\nApproval flow:\n- The requester confirms the goods/services were received.\n- Finance approves after PO match passes.\n\nUrgent invoices:\n- Marking an invoice \"urgent\" does not change approval requirements or payment terms."
+  },
+  {
+    "id": "FIN2",
+    "title": "Employee Reimbursements (Travel and Meals)",
+    "content": "Employees may request reimbursements for approved business expenses.\n\nDeadlines:\n- Submit within 30 days of the transaction date.\n\nReceipt rules:\n- Receipts are required for any single expense over $25.\n\nMeal limits:\n- Meals are capped at $60 per day while traveling.\n- Alcohol is not reimbursable.\n\nNon-reimbursable:\n- Personal subscriptions\n- Late fees or penalties\n\nIf a receipt is missing, add a note explaining why and submit anyway. Finance may request follow-up."
+  },
+  {
+    "id": "FIN3",
+    "title": "Corporate Card Policy (Spending and Merchant Rules)",
+    "content": "Corporate cards are issued to eligible employees for business spending.\n\nSpending limits:\n- Default monthly limit is $3,000.\n- Purchases over $1,000 require manager pre-approval in Slack.\n\nMerchant restrictions:\n- Gambling and cash-like transactions are blocked.\n- Alcohol purchases are not allowed on the corporate card.\n\nReceipts:\n- All transactions must have a receipt uploaded within 7 days.\n\nIf a card is lost, freeze the card immediately in the card portal and notify Finance Ops."
+  },
+  {
+    "id": "FIN4",
+    "title": "Payroll Changes and Cutoff Dates",
+    "content": "Payroll changes must be submitted before the payroll cutoff.\n\nCutoff:\n- Changes submitted after 3:00 PM ET on Tuesday will be applied in the next pay cycle.\n\nExamples of payroll changes:\n- Updating bank account details\n- Updating tax withholding\n\nIf an employee misses the cutoff, do not promise same-cycle correction. Create a ticket and note the requested change date."
+  },
+  {
+    "id": "FIN5",
+    "title": "Month-End Close: What Teams Must Deliver",
+    "content": "Month-end close requires inputs from multiple teams.\n\nBy the 2nd business day:\n- Sales Ops uploads the revenue reconciliation file.\n- Customer Support provides the refunds summary.\n\nBy the 3rd business day:\n- Engineering submits cloud spend notes for any spike over 15% week-over-week.\n\nCommon issues:\n- Late submissions delay close.\n- Missing refund reasons require follow-up.\n\nIf your team cannot meet the deadline, notify Finance before end of day."
+  }
+]
