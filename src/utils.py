@@ -22,3 +22,17 @@ def write_jsonl(filepath, rows):
     with open(filepath, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+def read_jsonl(filepath):
+    if not os.path.exists(filepath):
+        raise FileNotFoundError(f"Missing file: {filepath}")
+
+    rows = []
+    with open(filepath, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            rows.append(json.loads(line))
+
+    return rows
