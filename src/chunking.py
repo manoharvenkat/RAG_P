@@ -132,8 +132,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--docs", default="data/documents.json")
     parser.add_argument("--out", default="data/chunks.jsonl")
-    parser.add_argument("--max_chars", type=int, default=1800)
-    parser.add_argument("--overlap_chars", type=int, default=200)
+    parser.add_argument("--max_chars", type=int, default=1600)
+    parser.add_argument("--overlap_chars", type=int, default=150)
     parser.add_argument("--preview", type=int, default=5)
     args = parser.parse_args()
 
