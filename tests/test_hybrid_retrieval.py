@@ -1,6 +1,6 @@
 import unittest
 
-from src.hybrid_retrival import mix_rrf
+from src.hybrid_retrieval import mix_rrf
 
 
 def mk(doc_id, chunk_id, text=""):

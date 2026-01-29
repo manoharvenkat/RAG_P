@@ -8,7 +8,7 @@ from openai import OpenAI
 from src.utils import read_json, read_jsonl, ensure_dir, write_jsonl
 from src.sparse_tfidf import build_index, top_k
 from src.dense_openai import load_or_build_index, normalize_rows, get_embeddings, dense_search
-from src.hybrid_retrival import mix_rrf
+from src.hybrid_retrieval import mix_rrf
 
 
 load_dotenv()

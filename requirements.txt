@@ -3,3 +3,4 @@ python-dotenv
 numpy
 scikit-learn
 openai
+tqdm
