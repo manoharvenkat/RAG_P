@@ -85,12 +85,39 @@ def pull_context(client, question, chunks, vectorizer, X, dense_index, args):
 
     return fused
 
+def ask_chat(client, model, question, evidence_text):
+    if not evidence_text.strip():
+        return "Not found in provided documents."
+
+    system = (
+        "Answer using only the excerpts.\n"
+        "If it’s not clearly in the excerpts, say: Not found in provided documents.\n"
+        "Add citations like [FIN2#0]. Keep it short."
+    )
+
+    user = (
+        f"Question:\n{question}\n\n"
+        f"Excerpts:\n{evidence_text}\n\n"
+        "Answer (with citations):"
+    )
+
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        temperature=0.2,
+    )
+
+    return resp.choices[0].message.content.strip()
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--chunks", default="data/chunks.jsonl")
     parser.add_argument("--questions", default="data/questions.json")
-    parser.add_argument("--out", default="results/retrieval.jsonl")
+    parser.add_argument("--out", default="results/answers.jsonl")
     parser.add_argument("--q", default="")
 
     parser.add_argument("--k_final", type=int, default=3)
@@ -105,7 +132,9 @@ def main():
     parser.add_argument("--cache", default="cache/chunk_embeddings.npz")
     parser.add_argument("--batch_size", type=int, default=100)
 
+    parser.add_argument("--chat_model", default="gpt-4o-mini")
     parser.add_argument("--max_ctx_chars", type=int, default=3800)
+
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--show", type=int, default=140)
     args = parser.parse_args()
@@ -146,10 +175,12 @@ def main():
 
         hits = pull_context(client, q, chunks, vectorizer, X, dense_index, args)
         ctx = pack_evidence(hits, max_chars=args.max_ctx_chars)
+        ans = ask_chat(client, args.chat_model, q, ctx)
 
         ms = int((time.time() - t1) * 1000)
         sources = [f"{h.get('doc_id')}#{h.get('chunk_id')}" for h in hits]
 
+        print(f"A: {ans}")
         if sources:
             print("Sources:", ", ".join(sources))
 
@@ -163,14 +194,14 @@ def main():
         out_rows.append(
             {
                 "question": q,
+                "answer": ans,
                 "sources": sources,
-                "context": ctx,
             }
         )
 
     ensure_dir(os.path.dirname(args.out))
     write_jsonl(args.out, out_rows)
-    print(f"\nWrote retrieval -> {args.out}")
+    print(f"\nWrote answers -> {args.out}")
 
 
 if __name__ == "__main__":
