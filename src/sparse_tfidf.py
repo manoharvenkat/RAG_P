@@ -1,7 +1,5 @@
 import argparse
 import time
-import numpy as np
-from tqdm import tqdm
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from src.utils import read_json, read_jsonl

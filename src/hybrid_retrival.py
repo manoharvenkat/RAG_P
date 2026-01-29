@@ -1,7 +1,10 @@
 import argparse
 import os
+import time
+
 from dotenv import load_dotenv
 from openai import OpenAI
+
 from src.utils import read_json, read_jsonl
 from src.sparse_tfidf import build_index, top_k
 from src.dense_openai import load_or_build_index, normalize_rows, get_embeddings, dense_search
@@ -40,6 +43,17 @@ def mix_rrf(tfidf_hits, dense_hits, k_final, rrf_k):
     return out[:k_final]
 
 
+def pick_queries(args):
+    if args.q.strip():
+        return [args.q.strip()]
+
+    questions = read_json(args.questions)
+    if not questions:
+        return []
+
+    return questions[: args.limit]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--chunks", default="data/chunks.jsonl")
@@ -57,34 +71,32 @@ def main():
     parser.add_argument("--embed_model", default="text-embedding-3-small")
     parser.add_argument("--cache", default="cache/chunk_embeddings.npz")
     parser.add_argument("--batch_size", type=int, default=100)
+
+    parser.add_argument("--limit", type=int, default=3)
+    parser.add_argument("--show", type=int, default=160)
     args = parser.parse_args()
 
     chunks = read_jsonl(args.chunks)
     if not chunks:
         raise ValueError("chunks.jsonl is empty")
 
-    query = args.q.strip()
-    if not query:
-        questions = read_json(args.questions)
-        if not questions:
-            raise ValueError("questions.json is empty")
-        query = questions[0]
-
+    queries = pick_queries(args)
+    if not queries:
+        print("No queries found.")
+        return
+    
+    # Build the keyword index
+    t0 = time.time()
     vectorizer, X = build_index(chunks)
-    tfidf_hits = top_k(
-        vectorizer,
-        X,
-        chunks,
-        query,
-        k=args.k_tfidf,
-        min_score=args.min_tfidf,
-    )
+    print(f"TF-IDF ready in {time.time() - t0:.2f}s ({X.shape[0]} chunks)")
 
     if not os.getenv("OPENAI_API_KEY"):
         raise ValueError("Missing OPENAI_API_KEY.")
 
     client = OpenAI()
-
+    
+    # Reuse embeddings 
+    t1 = time.time()
     raw = load_or_build_index(
         client=client,
         chunks=chunks,
@@ -93,34 +105,51 @@ def main():
         batch_size=args.batch_size,
     )
     index = normalize_rows(raw)
+    print(f"Dense ready in {time.time() - t1:.2f}s {index.shape}")
 
-    q_vec = get_embeddings(client, [query], args.embed_model)[0]
-    dense_hits = dense_search(
-        index,
-        q_vec,
-        chunks,
-        k=args.k_dense,
-        min_score=args.min_dense,
-    )
+    for q in queries:
+        print(f"\nQuery: {q}")
+        t_start = time.time()
 
-    fused = mix_rrf(
-        tfidf_hits=tfidf_hits,
-        dense_hits=dense_hits,
-        k_final=args.k_final,
-        rrf_k=args.rrf_k,
-    )
+        tfidf_hits = top_k(
+            vectorizer,
+            X,
+            chunks,
+            q,
+            k=args.k_tfidf,
+            min_score=args.min_tfidf,
+        )
 
-    print(f"Query: {query}")
-    print("\nTop matches (hybrid):")
+        q_vec = get_embeddings(client, [q], args.embed_model)[0]
+        dense_hits = dense_search(
+            index,
+            q_vec,
+            chunks,
+            k=args.k_dense,
+            min_score=args.min_dense,
+        )
 
-    if not fused:
-        print("  No matches.")
-        return
+        fused = mix_rrf(
+            tfidf_hits=tfidf_hits,
+            dense_hits=dense_hits,
+            k_final=args.k_final,
+            rrf_k=args.rrf_k,
+        )
 
-    for h in fused:
-        txt = (h.get("text") or "").replace("\n", " ")
-        src = ",".join(h.get("from") or [])
-        print(f"- {h['doc_id']}#{h['chunk_id']} rrf={h['rrf']:.4f} from={src} | {txt[:160]}...")
+        ms = int((time.time() - t_start) * 1000)
+
+        print("Top matches (hybrid):")
+        if not fused:
+            print("  No matches.")
+            print(f"  (took {ms}ms)")
+            continue
+
+        for h in fused:
+            txt = (h.get("text") or "").replace("\n", " ")
+            src = ",".join(h.get("from") or [])
+            print(f"- {h['doc_id']}#{h['chunk_id']} rrf={h['rrf']:.4f} from={src} | {txt[: args.show]}...")
+
+        print(f"  (took {ms}ms)")
 
 
 if __name__ == "__main__":
