@@ -139,6 +139,7 @@ pip install -r requirements.txt
 Create a file named .env in the project root.
 
 Project root should look like:
+```
 RAG_P/
 ├── .env
 ├── README.md
@@ -148,7 +149,7 @@ RAG_P/
 ├── results/
 ├── cache/
 └── tests/
-
+```
 Paste this into .env:
 OPENAI_API_KEY=your_key_here
 
